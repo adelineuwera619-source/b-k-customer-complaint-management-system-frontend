@@ -2,6 +2,8 @@
 import { BrowserRouter, Routes, Route, Link } from "react-router";
 import "./App.css";
 import ComplaintTypes from "./pages/ComplaintTypes";
+import ServiceDesks from "./pages/ServiceDesks";
+
 
 function Home() {
   return (
@@ -53,6 +55,7 @@ function Layout() {
         <Routes>
   <Route path="/" element={<Home />} />
   <Route path="/complaint-types" element={<ComplaintTypes />} />
+  <Route path="/service-desks" element={<ServiceDesks />} />
   <Route path="*" element={<NotFound />} />
 </Routes>
       </main>
