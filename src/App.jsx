@@ -1,6 +1,7 @@
 
 import { BrowserRouter, Routes, Route, Link } from "react-router";
 import "./App.css";
+import ComplaintTypes from "./pages/ComplaintTypes";
 
 function Home() {
   return (
@@ -50,9 +51,10 @@ function Layout() {
 
       <main>
         <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="*" element={<NotFound />} />
-        </Routes>
+  <Route path="/" element={<Home />} />
+  <Route path="/complaint-types" element={<ComplaintTypes />} />
+  <Route path="*" element={<NotFound />} />
+</Routes>
       </main>
 
       <footer className="footer">
