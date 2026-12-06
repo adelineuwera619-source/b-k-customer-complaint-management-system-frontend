@@ -4,6 +4,7 @@ import customerService from "../services/customerService";
 
 function Customers() {
     const [customers, setCustomers] = useState([]);
+    const [searchLastName, setSearchLastName] = useState("");
     const [firstName, setFirstName] = useState("");
     const [lastName, setLastName] = useState("");
     const [accountNumber, setAccountNumber] = useState("");
@@ -30,6 +31,38 @@ function Customers() {
             setLoading(false);
         }
     };
+
+    const handleSearch = async (event) => {
+    event.preventDefault();
+
+    if (!searchLastName.trim()) {
+        setMessage("Please enter a last name to search.");
+        setMessageType("error");
+        return;
+    }
+
+    try {
+        setLoading(true);
+
+        const response = await customerService.searchByLastName(
+            searchLastName.trim()
+        );
+
+        setCustomers(response.data);
+
+        setMessage(
+            `${response.data.length} customer(s) found.`
+        );
+        setMessageType("success");
+    } catch (error) {
+        setMessage(
+            error.response?.data || "Could not search customers."
+        );
+        setMessageType("error");
+    } finally {
+        setLoading(false);
+    }
+};
 
     useEffect(() => {
         loadCustomers();
@@ -189,6 +222,32 @@ function Customers() {
                     </button>
                 )}
             </form>
+            <form className="management-form" onSubmit={handleSearch}>
+    <h2>Search Customers by Last Name</h2>
+
+    <input
+        type="text"
+        placeholder="Enter customer last name"
+        value={searchLastName}
+        onChange={(event) => setSearchLastName(event.target.value)}
+    />
+
+    <button type="submit">
+        Search
+    </button>
+
+    <button
+        type="button"
+        className="cancel-button"
+        onClick={async () => {
+            setSearchLastName("");
+            setMessage("");
+            await loadCustomers();
+        }}
+    >
+        Show All Customers
+    </button>
+</form>
 
             {message && (
                 <p className={`feedback-message ${messageType}`}>
