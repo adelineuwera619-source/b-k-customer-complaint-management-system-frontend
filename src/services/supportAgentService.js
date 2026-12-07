@@ -6,9 +6,9 @@ const supportAgentService = {
 
     getById: (id) => api.get(`/support-agents/${id}`),
 
-    getByComplaintType: (complaintTypeId) =>
+    getByComplaintType: (name) =>
         api.get("/support-agents/bycomplaint-type", {
-            params: { complaintTypeId }
+            params: { name }
         }),
 
     create: (data) => api.post("/support-agents/save", data),
@@ -24,10 +24,11 @@ const supportAgentService = {
             `/support-agents/${supportAgentId}/complaint-types/${complaintTypeId}`
         ),
 
-    changeServiceDesk: (supportAgentId, serviceDeskId) =>
+    changeServiceDesk: (supportAgentId, deskNumber) =>
         api.patch(
             `/support-agents/${supportAgentId}/service-desk`,
-            { serviceDeskId }
+            null,
+            { params: { deskNumber } }
         )
 };
 

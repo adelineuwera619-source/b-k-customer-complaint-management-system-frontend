@@ -5,6 +5,8 @@ import ComplaintTypes from "./pages/ComplaintTypes";
 import ServiceDesks from "./pages/ServiceDesks";
 import Customers from "./pages/Customers";
 import SupportAgents from "./pages/SupportAgents";
+import AgentAssignments from "./pages/AgentAssignments";
+
 
 
 
@@ -51,6 +53,7 @@ function Layout() {
         <Link to="/service-desks">Service Desks</Link>
         <Link to="/customers">Customers</Link>
         <Link to="/support-agents">Support Agents</Link>
+        <Link to="/agent-assignments">Agent Assignments</Link>
         <Link to="/complaints">Complaints</Link>
       </nav>
 
@@ -61,6 +64,7 @@ function Layout() {
   <Route path="/service-desks" element={<ServiceDesks />} />
   <Route path="/customers" element={<Customers />} />
   <Route path="/support-agents" element={<SupportAgents />} />
+  <Route path="/agent-assignments" element={<AgentAssignments />} />
   <Route path="*" element={<NotFound />} />
 </Routes>
       </main>
