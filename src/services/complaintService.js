@@ -4,6 +4,11 @@ import api from "../api/api";
 const complaintService = {
     getAll: () => api.get("/complaints/all"),
 
+    getByStatus: (status) =>
+        api.get("/complaints/bystatus", {
+            params: { status }
+        }),
+
     getById: (id) => api.get(`/complaints/${id}`),
 
     create: (data) => api.post("/complaints/save", data),
