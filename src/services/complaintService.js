@@ -17,7 +17,12 @@ const complaintService = {
         api.put(`/complaints/update/${id}`, data),
 
     delete: (id) =>
-        api.delete(`/complaints/delete/${id}`)
+    api.delete(`/complaints/delete/${id}`),
+
+updateStatus: (id, status) =>
+    api.patch(`/complaints/${id}/status`, null, {
+        params: { status }
+    })
 };
 
 export default complaintService;

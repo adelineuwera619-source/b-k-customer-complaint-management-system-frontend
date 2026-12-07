@@ -103,8 +103,44 @@ const handleCreateComplaint = async (event) => {
         setCreating(false);
     }
 };
+const handleStatusChange = async (id, status) => {
+    try {
+        const response = await complaintService.updateStatus(id, status);
 
+        setMessage(response.data);
+        setMessageType("success");
 
+        await loadComplaints();
+    } catch (error) {
+        setMessage(
+            error.response?.data || "Could not update complaint status."
+        );
+        setMessageType("error");
+    }
+};
+const handleDeleteComplaint = async (id) => {
+    const confirmed = window.confirm(
+        "Are you sure you want to delete this complaint?"
+    );
+
+    if (!confirmed) {
+        return;
+    }
+
+    try {
+        const response = await complaintService.delete(id);
+
+        setMessage(response.data);
+        setMessageType("success");
+
+        await loadComplaints();
+    } catch (error) {
+        setMessage(
+            error.response?.data || "Could not delete complaint."
+        );
+        setMessageType("error");
+    }
+};
     useEffect(() => {
         const loadFormData = async () => {
             try {
@@ -245,13 +281,15 @@ const handleCreateComplaint = async (event) => {
                                 <th>Status</th>
                                 <th>Customer</th>
                                 <th>Support Agent</th>
+                                <th>Change Status</th>
+                                <th>Action</th>
                             </tr>
                         </thead>
 
                         <tbody>
                             {complaints.length === 0 ? (
                                 <tr>
-                                    <td colSpan="6">No complaints found.</td>
+                                   <td colSpan="8">No complaints found.</td>
                                 </tr>
                             ) : (
                                 complaints.map((complaint) => (
@@ -270,6 +308,28 @@ const handleCreateComplaint = async (event) => {
                                                 ? `${complaint.supportAgent.firstName} ${complaint.supportAgent.lastName}`
                                                 : "Not assigned"}
                                         </td>
+                                        <td>
+    <select
+        value={complaint.status}
+        onChange={(event) =>
+            handleStatusChange(complaint.id, event.target.value)
+        }
+    >
+        <option value="RECEIVED">Received</option>
+        <option value="IN_PROGRESS">In Progress</option>
+        <option value="RESOLVED">Resolved</option>
+        <option value="WITHDRAWN">Withdrawn</option>
+    </select>
+</td>
+<td>
+    <button
+        type="button"
+        className="delete-button"
+        onClick={() => handleDeleteComplaint(complaint.id)}
+    >
+        Delete
+    </button>
+</td>
                                     </tr>
                                 ))
                             )}
