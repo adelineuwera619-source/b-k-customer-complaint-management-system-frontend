@@ -4,6 +4,7 @@ import "./App.css";
 import ComplaintTypes from "./pages/ComplaintTypes";
 import ServiceDesks from "./pages/ServiceDesks";
 import Customers from "./pages/Customers";
+import SupportAgents from "./pages/SupportAgents";
 
 
 
@@ -59,6 +60,7 @@ function Layout() {
   <Route path="/complaint-types" element={<ComplaintTypes />} />
   <Route path="/service-desks" element={<ServiceDesks />} />
   <Route path="/customers" element={<Customers />} />
+  <Route path="/support-agents" element={<SupportAgents />} />
   <Route path="*" element={<NotFound />} />
 </Routes>
       </main>
