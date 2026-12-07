@@ -1,6 +1,8 @@
 
 import { useEffect, useState } from "react";
 import complaintService from "../services/complaintService";
+import customerService from "../services/customerService";
+import supportAgentService from "../services/supportAgentService";
 
 function Complaints() {
     const [complaints, setComplaints] = useState([]);
@@ -8,6 +10,16 @@ function Complaints() {
     const [message, setMessage] = useState("");
     const [messageType, setMessageType] = useState("");
     const [loading, setLoading] = useState(false);
+
+    const [customers, setCustomers] = useState([]);
+    const [agents, setAgents] = useState([]);
+
+    const [complaintDate, setComplaintDate] = useState("");
+    const [subject, setSubject] = useState("");
+    const [priority, setPriority] = useState("MEDIUM");
+    const [customerId, setCustomerId] = useState("");
+    const [supportAgentId, setSupportAgentId] = useState("");
+    const [creating, setCreating] = useState(false);
 
     const loadComplaints = async () => {
         try {
@@ -49,13 +61,140 @@ function Complaints() {
         }
     };
 
+const handleCreateComplaint = async (event) => {
+    event.preventDefault();
+
+    if (!complaintDate || !subject.trim() || !customerId || !supportAgentId) {
+        setMessage("Please complete all complaint fields.");
+        setMessageType("error");
+        return;
+    }
+
+    try {
+        setCreating(true);
+
+        const complaintData = {
+            complaintDate,
+            subject: subject.trim(),
+            priority,
+            customer: { id: customerId },
+            supportAgent: { id: supportAgentId }
+        };
+
+        const response = await complaintService.create(complaintData);
+
+        setMessage(response.data);
+        setMessageType("success");
+
+        setComplaintDate("");
+        setSubject("");
+        setPriority("MEDIUM");
+        setCustomerId("");
+        setSupportAgentId("");
+        setSelectedStatus("");
+
+        await loadComplaints();
+    } catch (error) {
+        setMessage(
+            error.response?.data || "Could not create complaint."
+        );
+        setMessageType("error");
+    } finally {
+        setCreating(false);
+    }
+};
+
+
     useEffect(() => {
+        const loadFormData = async () => {
+            try {
+                const customersResponse = await customerService.getAll();
+                const agentsResponse = await supportAgentService.getAll();
+
+                setCustomers(customersResponse.data);
+                setAgents(agentsResponse.data);
+            } catch (error) {
+                setMessage(
+                    error.response?.data ||
+                    "Could not load customers and support agents."
+                );
+                setMessageType("error");
+            }
+        };
+
         loadComplaints();
+        loadFormData();
     }, []);
 
     return (
         <div className="page-content">
             <h1>Complaints Management</h1>
+
+<form className="management-form" onSubmit={handleCreateComplaint}>
+    <h2>Create New Complaint</h2>
+
+    <label>Complaint Date</label>
+    <input
+        type="date"
+        value={complaintDate}
+        min={new Date().toLocaleDateString("en-CA")}
+        onChange={(event) => setComplaintDate(event.target.value)}
+        required
+    />
+
+    <label>Complaint Subject</label>
+    <input
+        type="text"
+        placeholder="Enter complaint subject"
+        value={subject}
+        onChange={(event) => setSubject(event.target.value)}
+        required
+    />
+
+    <label>Priority</label>
+    <select
+        value={priority}
+        onChange={(event) => setPriority(event.target.value)}
+        required
+    >
+        <option value="LOW">Low</option>
+        <option value="MEDIUM">Medium</option>
+        <option value="HIGH">High</option>
+    </select>
+
+    <label>Customer</label>
+    <select
+        value={customerId}
+        onChange={(event) => setCustomerId(event.target.value)}
+        required
+    >
+        <option value="">Select Customer</option>
+        {customers.map((customer) => (
+            <option key={customer.id} value={customer.id}>
+                {customer.firstName} {customer.lastName} - {customer.accountNumber}
+            </option>
+        ))}
+    </select>
+
+    <label>Support Agent</label>
+    <select
+        value={supportAgentId}
+        onChange={(event) => setSupportAgentId(event.target.value)}
+        required
+    >
+        <option value="">Select Support Agent</option>
+        {agents.map((agent) => (
+            <option key={agent.id} value={agent.id}>
+                {agent.firstName} {agent.lastName}
+            </option>
+        ))}
+    </select>
+
+    <button type="submit" disabled={creating}>
+        {creating ? "Creating..." : "Create Complaint"}
+    </button>
+</form>
+
 
             <form className="management-form" onSubmit={handleFilter}>
                 <h2>Filter Complaints by Status</h2>
@@ -112,9 +251,7 @@ function Complaints() {
                         <tbody>
                             {complaints.length === 0 ? (
                                 <tr>
-                                    <td colSpan="6">
-                                        No complaints found.
-                                    </td>
+                                    <td colSpan="6">No complaints found.</td>
                                 </tr>
                             ) : (
                                 complaints.map((complaint) => (
