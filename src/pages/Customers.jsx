@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from "react";
 import customerService from "../services/customerService";
+import resolutionActionService from "../services/resolutionActionService";
 
 function Customers() {
     const [customers, setCustomers] = useState([]);
@@ -16,6 +17,10 @@ function Customers() {
     const [messageType, setMessageType] = useState("");
     const [loading, setLoading] = useState(false);
 
+    const [selectedCustomer, setSelectedCustomer] = useState(null);
+    const [resolutionActions, setResolutionActions] = useState([]);
+    const [loadingHistory, setLoadingHistory] = useState(false);
+
     const loadCustomers = async () => {
         try {
             setLoading(true);
@@ -23,46 +28,12 @@ function Customers() {
             const response = await customerService.getAll();
             setCustomers(response.data);
         } catch (error) {
-            setMessage(
-                error.response?.data || "Could not load customers."
-            );
+            setMessage(error.response?.data || "Could not load customers.");
             setMessageType("error");
         } finally {
             setLoading(false);
         }
     };
-
-    const handleSearch = async (event) => {
-    event.preventDefault();
-
-    if (!searchLastName.trim()) {
-        setMessage("Please enter a last name to search.");
-        setMessageType("error");
-        return;
-    }
-
-    try {
-        setLoading(true);
-
-        const response = await customerService.searchByLastName(
-            searchLastName.trim()
-        );
-
-        setCustomers(response.data);
-
-        setMessage(
-            `${response.data.length} customer(s) found.`
-        );
-        setMessageType("success");
-    } catch (error) {
-        setMessage(
-            error.response?.data || "Could not search customers."
-        );
-        setMessageType("error");
-    } finally {
-        setLoading(false);
-    }
-};
 
     useEffect(() => {
         loadCustomers();
@@ -75,6 +46,33 @@ function Customers() {
         setEmail("");
         setPhone("");
         setEditingId(null);
+    };
+
+    const handleSearch = async (event) => {
+        event.preventDefault();
+
+        if (!searchLastName.trim()) {
+            setMessage("Please enter a last name to search.");
+            setMessageType("error");
+            return;
+        }
+
+        try {
+            setLoading(true);
+
+            const response = await customerService.searchByLastName(
+                searchLastName.trim()
+            );
+
+            setCustomers(response.data);
+            setMessage(`${response.data.length} customer(s) found.`);
+            setMessageType("success");
+        } catch (error) {
+            setMessage(error.response?.data || "Could not search customers.");
+            setMessageType("error");
+        } finally {
+            setLoading(false);
+        }
     };
 
     const handleSubmit = async (event) => {
@@ -104,10 +102,7 @@ function Customers() {
             let response;
 
             if (editingId) {
-                response = await customerService.update(
-                    editingId,
-                    customerData
-                );
+                response = await customerService.update(editingId, customerData);
             } else {
                 response = await customerService.create(customerData);
             }
@@ -118,9 +113,7 @@ function Customers() {
             clearForm();
             await loadCustomers();
         } catch (error) {
-            setMessage(
-                error.response?.data || "The operation was not successful."
-            );
+            setMessage(error.response?.data || "The operation was not successful.");
             setMessageType("error");
         }
     };
@@ -145,9 +138,7 @@ function Customers() {
             "Are you sure you want to delete this customer?"
         );
 
-        if (!confirmed) {
-            return;
-        }
+        if (!confirmed) return;
 
         try {
             const response = await customerService.delete(id);
@@ -155,12 +146,43 @@ function Customers() {
             setMessage(response.data);
             setMessageType("success");
 
+            if (selectedCustomer?.id === id) {
+                setSelectedCustomer(null);
+                setResolutionActions([]);
+            }
+
             await loadCustomers();
         } catch (error) {
+            setMessage(error.response?.data || "Could not delete customer.");
+            setMessageType("error");
+        }
+    };
+
+    const handleViewHistory = async (customer) => {
+        try {
+            setLoadingHistory(true);
+            setSelectedCustomer(customer);
+            setResolutionActions([]);
+            setMessage("");
+
+            const response = await resolutionActionService.getByCustomerAccount(
+                customer.accountNumber
+            );
+
+            setResolutionActions(response.data);
             setMessage(
-                error.response?.data || "Could not delete customer."
+                response.data.length === 0
+                    ? "No resolution history found for this customer."
+                    : "Resolution history loaded successfully."
+            );
+            setMessageType("success");
+        } catch (error) {
+            setMessage(
+                error.response?.data || "Could not load customer resolution history."
             );
             setMessageType("error");
+        } finally {
+            setLoadingHistory(false);
         }
     };
 
@@ -222,32 +244,31 @@ function Customers() {
                     </button>
                 )}
             </form>
+
             <form className="management-form" onSubmit={handleSearch}>
-    <h2>Search Customers by Last Name</h2>
+                <h2>Search Customers by Last Name</h2>
 
-    <input
-        type="text"
-        placeholder="Enter customer last name"
-        value={searchLastName}
-        onChange={(event) => setSearchLastName(event.target.value)}
-    />
+                <input
+                    type="text"
+                    placeholder="Enter customer last name"
+                    value={searchLastName}
+                    onChange={(event) => setSearchLastName(event.target.value)}
+                />
 
-    <button type="submit">
-        Search
-    </button>
+                <button type="submit">Search</button>
 
-    <button
-        type="button"
-        className="cancel-button"
-        onClick={async () => {
-            setSearchLastName("");
-            setMessage("");
-            await loadCustomers();
-        }}
-    >
-        Show All Customers
-    </button>
-</form>
+                <button
+                    type="button"
+                    className="cancel-button"
+                    onClick={async () => {
+                        setSearchLastName("");
+                        setMessage("");
+                        await loadCustomers();
+                    }}
+                >
+                    Show All Customers
+                </button>
+            </form>
 
             {message && (
                 <p className={`feedback-message ${messageType}`}>
@@ -255,6 +276,69 @@ function Customers() {
                         ? message
                         : JSON.stringify(message)}
                 </p>
+            )}
+
+            {selectedCustomer && (
+                <div className="management-table">
+                    <h2>
+                        Resolution History: {selectedCustomer.firstName}{" "}
+                        {selectedCustomer.lastName}
+                    </h2>
+
+                    <p>
+                        <strong>Account Number:</strong>{" "}
+                        {selectedCustomer.accountNumber}
+                    </p>
+
+                    {loadingHistory ? (
+                        <p>Loading resolution history...</p>
+                    ) : (
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Action Taken</th>
+                                    <th>Explanation</th>
+                                    <th>Refund Amount</th>
+                                    <th>Action Date</th>
+                                    <th>Complaint</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                {resolutionActions.length === 0 ? (
+                                    <tr>
+                                        <td colSpan="5">
+                                            No resolution actions found.
+                                        </td>
+                                    </tr>
+                                ) : (
+                                    resolutionActions.map((action) => (
+                                        <tr key={action.id}>
+                                            <td>{action.actionTaken}</td>
+                                            <td>{action.explanation}</td>
+                                            <td>{action.refundAmount}</td>
+                                            <td>{action.actionDate}</td>
+                                            <td>
+                                                {action.complaint?.subject || "Not available"}
+                                            </td>
+                                        </tr>
+                                    ))
+                                )}
+                            </tbody>
+                        </table>
+                    )}
+
+                    <button
+                        type="button"
+                        className="cancel-button"
+                        onClick={() => {
+                            setSelectedCustomer(null);
+                            setResolutionActions([]);
+                        }}
+                    >
+                        Close History
+                    </button>
+                </div>
             )}
 
             <div className="management-table">
@@ -278,9 +362,7 @@ function Customers() {
                         <tbody>
                             {customers.length === 0 ? (
                                 <tr>
-                                    <td colSpan="6">
-                                        No customers found.
-                                    </td>
+                                    <td colSpan="6">No customers found.</td>
                                 </tr>
                             ) : (
                                 customers.map((customer) => (
@@ -293,19 +375,22 @@ function Customers() {
                                         <td>
                                             <button
                                                 type="button"
-                                                onClick={() =>
-                                                    handleEdit(customer)
-                                                }
+                                                onClick={() => handleEdit(customer)}
                                             >
                                                 Edit
                                             </button>
 
                                             <button
                                                 type="button"
+                                                onClick={() => handleViewHistory(customer)}
+                                            >
+                                                View Resolution History
+                                            </button>
+
+                                            <button
+                                                type="button"
                                                 className="delete-button"
-                                                onClick={() =>
-                                                    handleDelete(customer.id)
-                                                }
+                                                onClick={() => handleDelete(customer.id)}
                                             >
                                                 Delete
                                             </button>
