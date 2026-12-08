@@ -186,3 +186,90 @@ main {
   color: #721c24;
   background-color: #f8d7da;
 }
+
+.dashboard {
+    padding: 20px;
+}
+
+.dashboard h2 {
+    margin-bottom: 20px;
+}
+
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    margin-bottom: 30px;
+}
+
+.dashboard-card {
+    background: white;
+    padding: 20px;
+    border-radius: 8px;
+    border: 1px solid #ddd;
+    text-align: center;
+}
+
+.dashboard-card h3 {
+    color: #555;
+    font-size: 16px;
+}
+
+.dashboard-card p {
+    color: #00843d;
+    font-size: 28px;
+    font-weight: bold;
+}
+
+.date-filter-form {
+    display: flex;
+    align-items: end;
+    gap: 15px;
+    margin: 20px 0;
+    flex-wrap: wrap;
+}
+
+.date-filter-form label {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.date-filter-form input {
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+}
+
+.date-filter-form button {
+    padding: 10px 20px;
+    background: #00843d;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.dashboard-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+
+.dashboard-table th,
+.dashboard-table td {
+    padding: 12px;
+    border: 1px solid #ddd;
+    text-align: left;
+}
+
+.dashboard-table th {
+    background: #00843d;
+    color: white;
+}
+
+@media (max-width: 700px) {
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+}
