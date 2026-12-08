@@ -4,6 +4,7 @@ import complaintService from "../services/complaintService";
 import customerService from "../services/customerService";
 import supportAgentService from "../services/supportAgentService";
 import resolutionActionService from "../services/resolutionActionService";
+import { Link } from "react-router";
 
 function Complaints() {
     const [complaints, setComplaints] = useState([]);
@@ -397,7 +398,11 @@ function Complaints() {
                                 complaints.map((complaint) => (
                                     <tr key={complaint.id}>
                                         <td>{complaint.subject}</td>
-                                        <td>{complaint.complaintDate}</td>
+                                        <td>
+    <Link to={`/complaints/${complaint.id}`}>
+        {complaint.complaintDate}
+    </Link>
+</td>
                                         <td>{complaint.priority}</td>
                                         <td>
                                             <select
