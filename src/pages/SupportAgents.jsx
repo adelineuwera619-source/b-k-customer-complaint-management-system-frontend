@@ -1,5 +1,5 @@
-
 import { useEffect, useState } from "react";
+import { Link } from "react-router";
 import supportAgentService from "../services/supportAgentService";
 import customerService from "../services/customerService";
 
@@ -314,7 +314,11 @@ function SupportAgents() {
                             ) : (
                                 supportAgents.map((agent) => (
                                     <tr key={agent.id}>
-                                        <td>{agent.firstName}</td>
+                                        <td>
+    <Link to={`/support-agents/${agent.id}`}>
+        {agent.firstName}
+    </Link>
+</td>
                                         <td>{agent.lastName}</td>
                                         <td>{agent.email}</td>
                                         <td>
