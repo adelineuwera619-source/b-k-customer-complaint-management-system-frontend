@@ -8,9 +8,10 @@ const resolutionActionService = {
     getById: (id) =>
         api.get(`/resolutionactions/${id}`),
 
-    create: (data) =>
-        api.post("/resolutionactions/save", data),
-
+    create: (complaintId, data) =>
+    api.post("/resolutionactions/save", data, {
+        params: { complaintId }
+    }),
     delete: (id) =>
         api.delete(`/resolutionactions/delete/${id}`)
 };
