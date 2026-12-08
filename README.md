@@ -135,7 +135,9 @@ The frontend communicates with the backend through Axios using:
 
 ## Author
 
-**Uwera Adeline
+**Uwera Adeline**
+
+**Student ID:** 27520
 
 Adventist University of Central Africa (AUCA)
 
