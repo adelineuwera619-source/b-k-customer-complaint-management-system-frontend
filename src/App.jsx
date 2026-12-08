@@ -10,6 +10,7 @@ import Complaints from "./pages/Complaints";
 import Dashboard from "./pages/Dashboard";
 import SupportAgentDetail from "./pages/SupportAgentDetail";
 import ComplaintDetail from "./pages/ComplaintDetail";
+import NewComplaint from "./pages/NewComplaint";
 
 
 
@@ -72,6 +73,7 @@ function Layout() {
   <Route path="/support-agents/:id" element={<SupportAgentDetail />} />
   <Route path="/agent-assignments" element={<AgentAssignments />} />
   <Route path="/complaints" element={<Complaints />} />
+  <Route path="/complaints/new" element={<NewComplaint />} />
   <Route path="/complaints/:id" element={<ComplaintDetail />} />
   <Route path="/dashboard" element={<Dashboard />} />
   <Route path="*" element={<NotFound />} />

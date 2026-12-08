@@ -1,34 +1,15 @@
 
 import { useEffect, useState } from "react";
-import complaintService from "../services/complaintService";
-import customerService from "../services/customerService";
-import supportAgentService from "../services/supportAgentService";
-import resolutionActionService from "../services/resolutionActionService";
 import { Link } from "react-router";
+import complaintService from "../services/complaintService";
 
 function Complaints() {
     const [complaints, setComplaints] = useState([]);
-    const [customers, setCustomers] = useState([]);
-    const [agents, setAgents] = useState([]);
-
     const [selectedStatus, setSelectedStatus] = useState("");
-
-    const [complaintDate, setComplaintDate] = useState("");
-    const [subject, setSubject] = useState("");
-    const [priority, setPriority] = useState("MEDIUM");
-    const [customerId, setCustomerId] = useState("");
-    const [supportAgentId, setSupportAgentId] = useState("");
-
     const [selectedComplaint, setSelectedComplaint] = useState(null);
-
-    const [actionTaken, setActionTaken] = useState("");
-    const [explanation, setExplanation] = useState("");
-    const [refundAmount, setRefundAmount] = useState(0);
 
     const [message, setMessage] = useState("");
     const [messageType, setMessageType] = useState("");
-    const [loading, setLoading] = useState(false);
-    const [savingAction, setSavingAction] = useState(false);
 
     const loadComplaints = async () => {
         try {
@@ -40,61 +21,6 @@ function Complaints() {
         } catch (error) {
             setMessage(error.response?.data || "Could not load complaints.");
             setMessageType("error");
-        }
-    };
-
-    const loadFormData = async () => {
-        try {
-            const [customerResponse, agentResponse] = await Promise.all([
-                customerService.getAll(),
-                supportAgentService.getAll()
-            ]);
-
-            setCustomers(customerResponse.data);
-            setAgents(agentResponse.data);
-        } catch (error) {
-            setMessage(error.response?.data || "Could not load customers and support agents.");
-            setMessageType("error");
-        }
-    };
-
-    const handleCreateComplaint = async (event) => {
-        event.preventDefault();
-
-        if (!complaintDate || !subject.trim() || !customerId || !supportAgentId) {
-            setMessage("Please complete all complaint fields.");
-            setMessageType("error");
-            return;
-        }
-
-        const complaintData = {
-            complaintDate,
-            subject: subject.trim(),
-            priority,
-            customer: { id: customerId },
-            supportAgent: { id: supportAgentId }
-        };
-
-        try {
-            setLoading(true);
-
-            const response = await complaintService.create(complaintData);
-
-            setMessage(response.data);
-            setMessageType("success");
-
-            setComplaintDate("");
-            setSubject("");
-            setPriority("MEDIUM");
-            setCustomerId("");
-            setSupportAgentId("");
-
-            await loadComplaints();
-        } catch (error) {
-            setMessage(error.response?.data || "Could not create complaint.");
-            setMessageType("error");
-        } finally {
-            setLoading(false);
         }
     };
 
@@ -142,14 +68,12 @@ function Complaints() {
         try {
             const response = await complaintService.delete(id);
 
-            setMessage(response.data);
-            setMessageType("success");
-
             if (selectedComplaint?.id === id) {
                 setSelectedComplaint(null);
             }
 
             await loadComplaints();
+
             setMessage(response.data);
             setMessageType("success");
         } catch (error) {
@@ -171,53 +95,6 @@ function Complaints() {
         }
     };
 
-    const handleSaveResolutionAction = async (event) => {
-        event.preventDefault();
-
-        if (!selectedComplaint || !actionTaken.trim() || !explanation.trim()) {
-            setMessage("Please complete all resolution action fields.");
-            setMessageType("error");
-            return;
-        }
-
-        if (Number(refundAmount) < 0 || !Number.isFinite(Number(refundAmount))) {
-            setMessage("Refund amount must be zero or greater.");
-            setMessageType("error");
-            return;
-        }
-
-        try {
-            setSavingAction(true);
-
-            const actionData = {
-                actionTaken: actionTaken.trim(),
-                explanation: explanation.trim(),
-                refundAmount: Number(refundAmount)
-            };
-
-            const response = await resolutionActionService.create(
-                selectedComplaint.id,
-                actionData
-            );
-
-            setMessage(response.data);
-            setMessageType("success");
-
-            setActionTaken("");
-            setExplanation("");
-            setRefundAmount(0);
-        } catch (error) {
-            setMessage(error.response?.data || "Could not save resolution action.");
-            setMessageType("error");
-        } finally {
-            setSavingAction(false);
-        }
-    };
-
-    useEffect(() => {
-        loadFormData();
-    }, []);
-
     useEffect(() => {
         loadComplaints();
     }, [selectedStatus]);
@@ -228,80 +105,35 @@ function Complaints() {
 
             {message && (
                 <p className={`feedback-message ${messageType}`}>
-                    {message}
+                    {typeof message === "string"
+                        ? message
+                        : JSON.stringify(message)}
                 </p>
             )}
 
             <section className="management-section">
                 <h3>Create New Complaint</h3>
-
-                <form className="management-form" onSubmit={handleCreateComplaint}>
-                    <label>Complaint Date</label>
-                    <input
-                        type="date"
-                        value={complaintDate}
-                        min={new Date().toISOString().split("T")[0]}
-                        onChange={(event) => setComplaintDate(event.target.value)}
-                    />
-
-                    <label>Subject</label>
-                    <input
-                        type="text"
-                        value={subject}
-                        onChange={(event) => setSubject(event.target.value)}
-                        placeholder="Enter complaint subject"
-                    />
-
-                    <label>Priority</label>
-                    <select
-                        value={priority}
-                        onChange={(event) => setPriority(event.target.value)}
-                    >
-                        <option value="LOW">LOW</option>
-                        <option value="MEDIUM">MEDIUM</option>
-                        <option value="HIGH">HIGH</option>
-                    </select>
-
-                    <label>Customer</label>
-                    <select
-                        value={customerId}
-                        onChange={(event) => setCustomerId(event.target.value)}
-                    >
-                        <option value="">Select Customer</option>
-                        {customers.map((customer) => (
-                            <option key={customer.id} value={customer.id}>
-                                {customer.firstName} {customer.lastName} - {customer.accountNumber}
-                            </option>
-                        ))}
-                    </select>
-
-                    <label>Support Agent</label>
-                    <select
-                        value={supportAgentId}
-                        onChange={(event) => setSupportAgentId(event.target.value)}
-                    >
-                        <option value="">Select Support Agent</option>
-                        {agents.map((agent) => (
-                            <option key={agent.id} value={agent.id}>
-                                {agent.firstName} {agent.lastName}
-                            </option>
-                        ))}
-                    </select>
-
-                    <button type="submit" disabled={loading}>
-                        {loading ? "Saving..." : "Create Complaint"}
-                    </button>
-                </form>
+                <Link to="/complaints/new">
+                    Create Complaint
+                </Link>
             </section>
 
             {selectedComplaint && (
                 <section className="management-section">
                     <h3>Complaint Details</h3>
 
-                    <p><strong>Subject:</strong> {selectedComplaint.subject}</p>
-                    <p><strong>Date:</strong> {selectedComplaint.complaintDate}</p>
-                    <p><strong>Priority:</strong> {selectedComplaint.priority}</p>
-                    <p><strong>Status:</strong> {selectedComplaint.status}</p>
+                    <p>
+                        <strong>Subject:</strong> {selectedComplaint.subject}
+                    </p>
+                    <p>
+                        <strong>Date:</strong> {selectedComplaint.complaintDate}
+                    </p>
+                    <p>
+                        <strong>Priority:</strong> {selectedComplaint.priority}
+                    </p>
+                    <p>
+                        <strong>Status:</strong> {selectedComplaint.status}
+                    </p>
                     <p>
                         <strong>Customer:</strong>{" "}
                         {selectedComplaint.customer?.firstName}{" "}
@@ -312,44 +144,6 @@ function Complaints() {
                         {selectedComplaint.supportAgent?.firstName}{" "}
                         {selectedComplaint.supportAgent?.lastName}
                     </p>
-
-                    {selectedComplaint.status === "RESOLVED" && (
-                        <div>
-                            <h3>Record Resolution Action</h3>
-
-                            <form
-                                className="management-form"
-                                onSubmit={handleSaveResolutionAction}
-                            >
-                                <label>Action Taken</label>
-                                <input
-                                    type="text"
-                                    value={actionTaken}
-                                    onChange={(event) => setActionTaken(event.target.value)}
-                                    placeholder="Enter action taken"
-                                />
-
-                                <label>Explanation</label>
-                                <textarea
-                                    value={explanation}
-                                    onChange={(event) => setExplanation(event.target.value)}
-                                    placeholder="Explain how the complaint was resolved"
-                                />
-
-                                <label>Refund Amount</label>
-                                <input
-                                    type="number"
-                                    min="0"
-                                    value={refundAmount}
-                                    onChange={(event) => setRefundAmount(event.target.value)}
-                                />
-
-                                <button type="submit" disabled={savingAction}>
-                                    {savingAction ? "Saving..." : "Save Resolution Action"}
-                                </button>
-                            </form>
-                        </div>
-                    )}
 
                     <button
                         type="button"
@@ -399,10 +193,10 @@ function Complaints() {
                                     <tr key={complaint.id}>
                                         <td>{complaint.subject}</td>
                                         <td>
-    <Link to={`/complaints/${complaint.id}`}>
-        {complaint.complaintDate}
-    </Link>
-</td>
+                                            <Link to={`/complaints/${complaint.id}`}>
+                                                {complaint.complaintDate}
+                                            </Link>
+                                        </td>
                                         <td>{complaint.priority}</td>
                                         <td>
                                             <select
@@ -431,14 +225,18 @@ function Complaints() {
                                         <td>
                                             <button
                                                 type="button"
-                                                onClick={() => handleViewDetails(complaint.id)}
+                                                onClick={() =>
+                                                    handleViewDetails(complaint.id)
+                                                }
                                             >
                                                 View Details
                                             </button>
 
                                             <button
                                                 type="button"
-                                                onClick={() => handleDeleteComplaint(complaint.id)}
+                                                onClick={() =>
+                                                    handleDeleteComplaint(complaint.id)
+                                                }
                                             >
                                                 Delete
                                             </button>
