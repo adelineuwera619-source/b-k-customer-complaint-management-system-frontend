@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import complaintService from "../services/complaintService";
-
+import dashboardService from "../services/dashboardService";
 function Complaints() {
     const [complaints, setComplaints] = useState([]);
     const [selectedStatus, setSelectedStatus] = useState("");
@@ -10,6 +10,8 @@ function Complaints() {
 
     const [message, setMessage] = useState("");
     const [messageType, setMessageType] = useState("");
+    const [startDate, setStartDate] = useState("");
+    const [endDate, setEndDate] = useState("");
 
     const loadComplaints = async () => {
         try {
@@ -38,6 +40,35 @@ function Complaints() {
             setMessageType("error");
         }
     };
+    const handleDateFilter = async () => {
+    if (!startDate || !endDate) {
+        setMessage("Please select both dates.");
+        setMessageType("error");
+        return;
+    }
+
+    if (startDate > endDate) {
+        setMessage("From date cannot be after To date.");
+        setMessageType("error");
+        return;
+    }
+
+    try {
+        const response = await dashboardService.getComplaintsBetweenDates(
+            startDate,
+            endDate
+        );
+
+        setComplaints(response.data);
+        setMessage("Complaints filtered successfully.");
+        setMessageType("success");
+    } catch (error) {
+        setMessage(
+            error.response?.data || "Could not filter complaints by date."
+        );
+        setMessageType("error");
+    }
+};
 
     const handleStatusChange = async (id, status) => {
         try {
@@ -156,7 +187,25 @@ function Complaints() {
 
             <section className="management-section">
                 <h3>All Complaints</h3>
+                <div>
+    <label>From:</label>
+    <input
+        type="date"
+        value={startDate}
+        onChange={(event) => setStartDate(event.target.value)}
+    />
 
+    <label>To:</label>
+    <input
+        type="date"
+        value={endDate}
+        onChange={(event) => setEndDate(event.target.value)}
+    />
+
+    <button type="button" onClick={handleDateFilter}>
+        Show
+    </button>
+</div>
                 <label>Filter by Status</label>
                 <select
                     value={selectedStatus}
