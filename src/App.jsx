@@ -1,5 +1,7 @@
 
 import { BrowserRouter, Routes, Route, Link } from "react-router";
+import { useEffect, useState } from "react";
+import dashboardService from "./services/dashboardService";
 import "./App.css";
 import ComplaintTypes from "./pages/ComplaintTypes";
 import ServiceDesks from "./pages/ServiceDesks";
@@ -13,10 +15,27 @@ import ComplaintDetail from "./pages/ComplaintDetail";
 import NewComplaint from "./pages/NewComplaint";
 import CustomerResolutionHistory from "./pages/CustomerResolutionHistory";
 
+
 function Home() {
+  const [summary, setSummary] = useState({});
+
+  useEffect(() => {
+    const loadSummary = async () => {
+      try {
+        const response = await dashboardService.getSummary();
+        setSummary(response.data);
+      } catch (error) {
+        console.log("Could not load dashboard information.");
+      }
+    };
+
+    loadSummary();
+  }, []);
+
   return (
     <div className="page-content">
       <h1>Welcome to BK Customer Complaint Management System</h1>
+
       <p>
         This system helps Bank of Kigali manage customer complaints,
         support agents, service desks and complaint resolutions.
@@ -28,6 +47,45 @@ function Home() {
           Use the navigation menu to manage complaints and customer
           support information.
         </p>
+      </div>
+
+      <h2>System Statistics</h2>
+
+      <div className="dashboard-grid">
+        <div className="dashboard-card">
+          <h3>Total Customers</h3>
+          <p>{summary.customers ?? 0}</p>
+        </div>
+
+        <div className="dashboard-card">
+          <h3>Support Agents</h3>
+          <p>{summary.supportAgents ?? 0}</p>
+        </div>
+
+        <div className="dashboard-card">
+          <h3>Free Service Desks</h3>
+          <p>{summary.freeServiceDesks ?? 0}</p>
+        </div>
+
+        <div className="dashboard-card">
+          <h3>Received Complaints</h3>
+          <p>{summary.received ?? 0}</p>
+        </div>
+
+        <div className="dashboard-card">
+          <h3>In Progress Complaints</h3>
+          <p>{summary.inProgress ?? 0}</p>
+        </div>
+
+        <div className="dashboard-card">
+          <h3>Resolved Complaints</h3>
+          <p>{summary.resolved ?? 0}</p>
+        </div>
+
+        <div className="dashboard-card">
+          <h3>Withdrawn Complaints</h3>
+          <p>{summary.withdrawn ?? 0}</p>
+        </div>
       </div>
     </div>
   );
