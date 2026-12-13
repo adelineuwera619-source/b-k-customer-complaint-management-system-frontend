@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from "react";
+import { Link } from "react-router";
 import customerService from "../services/customerService";
 import resolutionActionService from "../services/resolutionActionService";
 
@@ -386,7 +387,9 @@ function Customers() {
                                             >
                                                 View Resolution History
                                             </button>
-
+                                            <Link to={`/customers/${customer.accountNumber}/resolution-actions`}>
+    Open Full History
+</Link>
                                             <button
                                                 type="button"
                                                 className="delete-button"

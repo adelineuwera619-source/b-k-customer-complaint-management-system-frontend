@@ -11,9 +11,7 @@ import Dashboard from "./pages/Dashboard";
 import SupportAgentDetail from "./pages/SupportAgentDetail";
 import ComplaintDetail from "./pages/ComplaintDetail";
 import NewComplaint from "./pages/NewComplaint";
-
-
-
+import CustomerResolutionHistory from "./pages/CustomerResolutionHistory";
 
 function Home() {
   return (
@@ -69,6 +67,10 @@ function Layout() {
   <Route path="/complaint-types" element={<ComplaintTypes />} />
   <Route path="/service-desks" element={<ServiceDesks />} />
   <Route path="/customers" element={<Customers />} />
+  <Route
+    path="/customers/:accountNumber/resolution-actions"
+    element={<CustomerResolutionHistory />}
+/>
   <Route path="/support-agents" element={<SupportAgents />} />
   <Route path="/support-agents/:id" element={<SupportAgentDetail />} />
   <Route path="/agent-assignments" element={<AgentAssignments />} />
